@@ -1,0 +1,19 @@
+{
+  "name": "capy-generator",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Capy Generator 水豚生成器 — 可以捏體型、換毛色、玩玩具、切換天氣並生成收藏卡片的程序化 3D 水豚工具",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "three": "^0.185.1"
+  },
+  "devDependencies": {
+    "vite": "^8.1.5"
+  }
+}

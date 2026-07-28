@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Capy Generator 水豚生成器</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍊</text></svg>" />
+  <script type="module" crossorigin src="./assets/index-y2cbdw3T.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D5l8cOOC.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="3D 水豚畫布"></canvas>
+
+    <!-- 左上：標題 -->
+    <header class="brand">
+      <h1>Capy Generator</h1>
+      <p class="sub" data-i18n="subtitle">水豚生成器 · 捏一隻療癒的程序化水豚</p>
+    </header>
+
+    <!-- 右上：語言 / BGM / 天氣 -->
+    <div class="topbar">
+      <div class="chipgroup" id="langGroup">
+        <button class="chip on" data-lang="zh">中</button>
+        <button class="chip" data-lang="en">EN</button>
+      </div>
+      <button class="chip" id="btnBgm" data-i18n="bgm" title="播放背景音樂">♪ BGM</button>
+      <div class="chipgroup" id="weatherGroup">
+        <button class="chip on" data-weather="sunny" data-i18n="w_sunny">☀️ 晴天</button>
+        <button class="chip" data-weather="cloudy" data-i18n="w_cloudy">☁️ 陰天</button>
+        <button class="chip" data-weather="storm" data-i18n="w_storm">⛈️ 打雷</button>
+        <button class="chip" data-weather="rain" data-i18n="w_rain">🌧️ 下雨</button>
+      </div>
+    </div>
+
+    <!-- 左下：主要動作 -->
+    <div class="actions">
+      <button id="btnRandom" class="big" data-i18n="random">🍊 隨機遇見水豚</button>
+      <div class="row">
+        <button id="btnGlb" data-i18n="glb">帶走 GLB</button>
+        <button id="btnCard" data-i18n="card">留影 PNG</button>
+      </div>
+      <button id="btnMotion" data-i18n="motion">🐾 Motion 模式（實驗性）</button>
+    </div>
+
+    <!-- 右側：控制面板 -->
+    <aside id="panels">
+      <section class="panel open" data-panel="shape">
+        <button class="panel-head" data-i18n="p_shape">體型</button>
+        <div class="panel-body">
+          <div class="grp-label" data-i18n="pose">姿勢</div>
+          <div class="btngrid" id="poseGrid"></div>
+          <div id="shapeSliders"></div>
+          <label class="switch"><input type="checkbox" id="fuzzToggle" checked /><span data-i18n="fuzz">絨毛感</span></label>
+        </div>
+      </section>
+
+      <section class="panel open" data-panel="coat">
+        <button class="panel-head" data-i18n="p_coat">毛色與眼睛</button>
+        <div class="panel-body">
+          <div class="btngrid coats" id="coatGrid"></div>
+          <div class="grp-label" data-i18n="custom">自訂毛色</div>
+          <div class="colorrow">
+            <label><span data-i18n="c_base">底色</span><input type="color" id="baseColor" /></label>
+            <label><span data-i18n="c_pattern">花紋</span><input type="color" id="patternColor" /></label>
+            <label><span data-i18n="c_belly">肚色</span><input type="color" id="bellyColor" /></label>
+          </div>
+          <div class="selrow">
+            <span class="grp-label" data-i18n="patternType">花紋類型</span>
+            <select id="patternType"></select>
+          </div>
+          <div id="coatSliders"></div>
+          <div class="grp-label" data-i18n="eyes">眼睛</div>
+          <div class="colorrow">
+            <label><span data-i18n="e_color">眼色</span><input type="color" id="eyeColor" /></label>
+            <label class="switch"><input type="checkbox" id="heteroToggle" /><span data-i18n="hetero">異瞳</span></label>
+            <label id="eyeColor2Wrap" class="hidden"><span data-i18n="e_color2">右眼</span><input type="color" id="eyeColor2" /></label>
+          </div>
+          <div id="eyeSliders"></div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="acc">
+        <button class="panel-head" data-i18n="p_acc">頭頂配件</button>
+        <div class="panel-body">
+          <div class="btngrid" id="accGrid"></div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="toys">
+        <button class="panel-head" data-i18n="p_toys">玩具</button>
+        <div class="panel-body">
+          <div class="btngrid" id="toyGrid"></div>
+          <button class="ghost" id="btnClearToys" data-i18n="clearToys">清空玩具</button>
+          <p class="hint" data-i18n="toyHint">拖曳玩具可以抓起來丟出去</p>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 下方：收藏資訊 -->
+    <footer id="meta">
+      <span id="metaNo">—</span>
+      <span id="metaRarity" class="badge r">R</span>
+      <span id="metaCoat">—</span>
+      <span id="metaSeed" title="seed">—</span>
+    </footer>
+
+    <!-- Motion 模式提示 -->
+    <div id="motionHint" class="hidden">
+      <span data-i18n="motionHint">WASD／方向鍵移動 · Space 跳躍 · 1 坐下 · 2 麵包 · 3 打滾 · Esc 離開</span>
+    </div>
+
+    <!-- 收藏卡彈窗 -->
+    <div id="cardModal" class="hidden">
+      <div class="modal-inner">
+        <canvas id="cardCanvas" width="1000" height="1400"></canvas>
+        <div class="modal-btns">
+          <button id="btnCardTheme" data-i18n="cardTheme">換一個卡面</button>
+          <button id="btnCardSave" class="primary" data-i18n="cardSave">下載 PNG</button>
+          <button id="btnCardClose" data-i18n="close">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
