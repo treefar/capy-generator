@@ -80,6 +80,8 @@ applyLightBall()
 let seed = randomSeed()
 let params = paramsFromSeed(seed)
 let meta = metaFromSeed(seed)
+// 首次載入用清楚展示體型的姿勢（之後按「隨機遇見」才會出現泡溫泉等特殊姿勢）
+if (!['stand', 'loaf', 'sit', 'stretch'].includes(params.pose)) params.pose = 'stand'
 
 const builder = new CapyBuilder()
 scene.add(builder.group)
@@ -443,6 +445,8 @@ function endDrag(e) {
 }
 canvas.addEventListener('pointerup', endDrag)
 canvas.addEventListener('pointercancel', endDrag)
+canvas.addEventListener('lostpointercapture', endDrag)
+addEventListener('blur', endDrag)
 
 // 捏形變形：每幀由 basePositions 重算受影響頂點
 function applyPinch(dt) {
@@ -546,10 +550,21 @@ function loop() {
 }
 loop()
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight
+// 尺寸調整：resize 事件外加 ResizeObserver 與 visibilitychange 保險，
+// 避免頁面在隱藏/0×0 狀態載入後畫面凍結
+function applySize() {
+  const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight)
+  camera.aspect = w / h
   camera.updateProjectionMatrix()
-  renderer.setSize(innerWidth, innerHeight)
+  renderer.setSize(w, h)
+}
+addEventListener('resize', applySize)
+new ResizeObserver(applySize).observe(document.body)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    applySize()
+    renderer.render(scene, camera)
+  }
 })
 
 // 開發用：擷取目前畫面（DevTools / 自動化測試）

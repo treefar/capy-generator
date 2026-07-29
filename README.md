@@ -34,11 +34,20 @@ npm run dev
 
 開啟 http://localhost:5799。
 
-生產建置：
+生產建置（輸出到 `docs/`，自動補 `.nojekyll`，供 GitHub Pages 使用）：
 
 ```bash
 npm run build
 npm run preview
+```
+
+更新線上版（https://treefar.github.io/capy-generator/）：
+
+```bash
+npm run build
+git add -A
+git commit -m "更新"
+git push
 ```
 
 ## 操作方式
