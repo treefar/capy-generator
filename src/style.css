@@ -104,11 +104,18 @@ button#btnBgm.on { background: var(--spring); color: #fff; }
 .badge.sr { background: linear-gradient(120deg, #e3a63c, #f2c96a); }
 .badge.ar { background: linear-gradient(110deg, #e86ea0, #9a6ee8, #4aa8e8, #4ae0b0); }
 
-/* Motion 提示 */
+/* Motion 提示（含可點擊動作鈕） */
 #motionHint {
   position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%);
-  background: rgba(60, 45, 32, 0.82); color: #fff; font-size: 13px; padding: 9px 18px; border-radius: 999px;
+  background: rgba(60, 45, 32, 0.82); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 999px;
+  display: flex; gap: 8px; align-items: center; white-space: nowrap;
 }
+#motionHint.hidden { display: none; }
+#motionHint button {
+  border: none; border-radius: 999px; padding: 5px 12px; font-family: var(--font); font-size: 12px;
+  background: rgba(255, 255, 255, 0.16); color: #fff; cursor: pointer; transition: background .12s;
+}
+#motionHint button:hover { background: var(--accent); }
 
 /* 收藏卡彈窗 */
 #cardModal {

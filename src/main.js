@@ -294,10 +294,16 @@ $('fuzzToggle').addEventListener('change', () => {
   builder.recolor(params)
 })
 $('btnClearToys').addEventListener('click', () => toybox.clear())
-$('btnGlb').addEventListener('click', () => exportGlb(builder, seed))
+$('btnGlb').addEventListener('click', () => {
+  if (motion.on) toggleMotion(false) // rig 版沒腿，先回到一般姿勢
+  exportGlb(builder, seed)
+})
 
 const card = initShareCard(builder, () => ({ params, meta }))
-$('btnCard').addEventListener('click', () => card.open())
+$('btnCard').addEventListener('click', () => {
+  if (motion.on) toggleMotion(false)
+  card.open()
+})
 
 $('btnBgm').addEventListener('click', () => {
   $('btnBgm').classList.toggle('on', bgm.toggle())
@@ -337,11 +343,19 @@ function toggleMotion(onOff) {
     $('motionHint').classList.add('hidden')
     syncGrids()
   }
+  btn.blur() // 避免焦點留在按鈕上，Space 誤觸切換
 }
 $('btnMotion').addEventListener('click', () => toggleMotion(!motion.on))
+document.querySelectorAll('#motionHint button').forEach(b => {
+  b.addEventListener('click', () => {
+    if (b.dataset.act === 'jump') motion.jump()
+    else motion.doAction(b.dataset.act)
+    b.blur()
+  })
+})
 addEventListener('keydown', e => {
   if (e.code === 'Escape' && motion.on) { toggleMotion(false); return }
-  if (motion.setKey(e.code, true)) e.preventDefault()
+  if (motion.setKey(e.code, true, e.key)) e.preventDefault()
 })
 addEventListener('keyup', e => { motion.setKey(e.code, false) })
 
@@ -575,7 +589,7 @@ if (import.meta.env.DEV) {
   }
   // 分頁被隱藏時 rAF 不會跑，測試用手動推進時間
   window.__tick = (dt = 1 / 60, steps = 1) => { for (let i = 0; i < steps; i++) step(dt) }
-  window.__keys = (code, down) => motion.setKey(code, down)
+  window.__keys = (code, down, key) => motion.setKey(code, down, key)
   window.__setCam = (az, el, dist, ty = 0.9) => {
     camera.position.set(Math.sin(az) * Math.cos(el) * dist, Math.sin(el) * dist + ty, Math.cos(az) * Math.cos(el) * dist)
     controls.target.set(0, ty, 0)

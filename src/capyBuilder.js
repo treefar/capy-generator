@@ -126,6 +126,13 @@ function poseSpec(pose, d) {
       spec.extras = 'tub'
       break
     }
+    case 'motion': {
+      // Motion 模式：身體維持站立高度但不含腿，腿改用可擺動的獨立網格
+      spec.hideLegs = true
+      spec.noGroundShift = true
+      spec.motionRig = true
+      break
+    }
     case 'belly': {
       // 群組繞 Z 翻 180°：SDF 內的「下」翻上去，腿與頭的方向都以翻轉後為準設計
       spec.groupRot = [0, 0, Math.PI]
@@ -418,6 +425,8 @@ export class CapyBuilder {
     this._buildFace(params, d, marks, spec)
     this._applyGroupTransform(spec)
     this._buildExtras(spec, d)
+    this._clearMotionLegs()
+    if (spec.motionRig) this._buildMotionLegs(params, d)
     return this
   }
 
@@ -429,6 +438,7 @@ export class CapyBuilder {
     this._faceColors(params)
     this.setLid(0)
     this.outMat.uniforms.uFuzz.value = params.shape.fuzz ? 0.014 : 0.003
+    if (this.motionLegs && this.spec?.motionRig) this._buildMotionLegs(params, this.dims)
   }
 
   // 只換頭頂配件（不重建網格）
@@ -450,6 +460,7 @@ export class CapyBuilder {
     const n = pos.count
     const colors = new Float32Array(n * 3)
     const fn = makeColorFn(params, d, marks)
+    this._lastColorFn = fn
     const out = [0, 0, 0]
     for (let i = 0; i < n; i++) {
       fn(pos.getX(i), pos.getY(i), pos.getZ(i), nor.getX(i), nor.getY(i), nor.getZ(i), out)
@@ -639,8 +650,12 @@ export class CapyBuilder {
     this.group.rotation.set(...spec.groupRot)
     this.group.position.set(0, 0, 0)
     this.group.updateMatrixWorld(true)
-    const box = new THREE.Box3().setFromObject(this.bodyMesh)
-    this.groundY = -box.min.y + 0.01
+    if (spec.noGroundShift) {
+      this.groundY = 0
+    } else {
+      const box = new THREE.Box3().setFromObject(this.bodyMesh)
+      this.groundY = -box.min.y + 0.01
+    }
     this.group.position.y = this.groundY
     this.group.updateMatrixWorld(true)
   }
@@ -696,6 +711,54 @@ export class CapyBuilder {
     tub.position.y = -this.groundY
     this.tub = tub
     this.group.add(tub)
+  }
+
+  // Motion 模式的獨立腿：髖部樞紐 + 膠囊網格（毛色沿用身體取樣）
+  _clearMotionLegs() {
+    if (!this.motionLegs) return
+    for (const p of this.motionLegs) {
+      p.children[0]?.geometry.dispose()
+      this.group.remove(p)
+    }
+    this.motionLegs = null
+  }
+
+  _buildMotionLegs(params, d) {
+    this._clearMotionLegs()
+    this.motionLegs = []
+    const hipY = d.bodyCY - d.bodyR * 0.35
+    const hx = d.bodyR * 0.52, fz = d.bz * 0.62, rz = -d.bz * 0.62
+    const total = Math.max(d.legR * 2.4, hipY - 0.02)
+    const cyl = Math.max(0.04, total - d.legR * 2)
+    for (const [x, z, front] of [[hx, fz, 1], [-hx, fz, 1], [hx, rz, 0], [-hx, rz, 0]]) {
+      const pivot = new THREE.Group()
+      pivot.position.set(x, hipY, z)
+      const geo = new THREE.CapsuleGeometry(d.legR, cyl, 4, 12)
+      this._colorCapsule(geo, x, hipY - total / 2, z)
+      const mesh = new THREE.Mesh(geo, this.bodyMat)
+      mesh.position.y = -total / 2
+      mesh.castShadow = true
+      const outline = new THREE.Mesh(geo, this.outMat)
+      outline.position.y = -total / 2
+      pivot.add(mesh, outline)
+      pivot.userData.front = !!front
+      this.group.add(pivot)
+      this.motionLegs.push(pivot)
+    }
+  }
+
+  _colorCapsule(geo, cx, cyC, cz) {
+    const fn = this._lastColorFn
+    if (!fn) return
+    const pos = geo.getAttribute('position')
+    const nor = geo.getAttribute('normal')
+    const colors = new Float32Array(pos.count * 3)
+    const out = [0, 0, 0]
+    for (let i = 0; i < pos.count; i++) {
+      fn(cx + pos.getX(i), cyC + pos.getY(i), cz + pos.getZ(i), nor.getX(i), nor.getY(i), nor.getZ(i), out)
+      colors[i * 3] = out[0]; colors[i * 3 + 1] = out[1]; colors[i * 3 + 2] = out[2]
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
   }
 
   // 世界座標碰撞盒（給玩具物理）

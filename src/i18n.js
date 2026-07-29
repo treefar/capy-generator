@@ -30,7 +30,11 @@ const STRINGS = {
   cardTheme: { zh: '換一個卡面', en: 'Next Theme' },
   cardSave: { zh: '下載 PNG', en: 'Download PNG' },
   close: { zh: '關閉', en: 'Close' },
-  motionHint: { zh: 'WASD／方向鍵移動 · Space 跳躍 · 1 點頭 · 2 轉圈 · 3 翻滾 · Esc 離開', en: 'WASD / Arrows to move · Space jump · 1 nod · 2 spin · 3 roll · Esc exit' },
+  motionMove: { zh: 'WASD／方向鍵移動 · Esc 離開', en: 'WASD / Arrows · Esc to exit' },
+  actJump: { zh: 'Space 跳躍', en: 'Space Jump' },
+  actNod: { zh: '1 點頭', en: '1 Nod' },
+  actSpin: { zh: '2 轉圈', en: '2 Spin' },
+  actRoll: { zh: '3 翻滾', en: '3 Roll' },
   metaNo: { zh: '第 {n} 隻 / 9999', en: 'No. {n} / 9999' },
 }
 

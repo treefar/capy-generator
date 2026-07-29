@@ -1,4 +1,4 @@
-// Motion 模式（實驗性）：WASD 走動、跳躍與動作，玩具會被推開
+// Motion 模式（實驗性）：WASD 走動、對角小跑步態、跳躍與動作，玩具會被推開
 import * as THREE from 'three'
 
 function lerpAngle(a, b, k) {
@@ -7,6 +7,10 @@ function lerpAngle(a, b, k) {
   while (d < -Math.PI) d += Math.PI * 2
   return a + d * k
 }
+
+const DIGIT_ACT = { 1: 'nod', 2: 'spin', 3: 'roll' }
+const DIGIT_CODE = { Digit1: 1, Digit2: 2, Digit3: 3, Numpad1: 1, Numpad2: 2, Numpad3: 3 }
+const MOVE_CODES = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
 export class MotionMode {
   constructor({ builder, controls, camera, toybox, onNeedPose }) {
@@ -32,7 +36,7 @@ export class MotionMode {
   enter(currentPose) {
     if (this.on) return
     this.prevPose = currentPose
-    if (currentPose !== 'stand') this.onNeedPose('stand')
+    this.onNeedPose('motion') // 換成獨立腿的 rig 版本
     this.on = true
     this.keys = {}
     this.vel.set(0, 0, 0)
@@ -40,33 +44,47 @@ export class MotionMode {
     this.yaw = 0
     this.jumpY = 0
     this.jumpV = 0
+    this.airborne = false
+    this.action = null
   }
 
   exit() {
     if (!this.on) return
     this.on = false
     const g = this.builder.group
-    g.position.set(0, this.builder.groundY, 0)
+    g.position.set(0, 0, 0)
     g.rotation.set(0, 0, 0)
     g.scale.set(1, 1, 1)
     this.controls.target.set(0, 0.9, 0)
     this.toybox.moveCapy(new THREE.Vector3(0, 0, 0), 0)
-    if (this.prevPose !== 'stand') this.onNeedPose(this.prevPose)
+    this.onNeedPose(this.prevPose)
   }
 
-  setKey(code, down) {
+  jump() {
+    if (!this.on || this.airborne) return
+    this.jumpV = 4.8
+    this.airborne = true
+  }
+
+  doAction(type) {
+    if (!this.on || this.action) return
+    this.action = { type, t: 0, dur: type === 'nod' ? 0.7 : 1.0 }
+  }
+
+  // key 參數為 e.key（輸入法/數字鍵盤下 e.code 可能被吃掉時的備援）
+  setKey(code, down, key) {
     if (!this.on) return false
     this.keys[code] = down
-    if (down && code === 'Space') {
-      if (!this.airborne) { this.jumpV = 4.8; this.airborne = true }
+    if (down && (code === 'Space' || key === ' ')) {
+      this.jump()
       return true
     }
-    if (down && (code === 'Digit1' || code === 'Digit2' || code === 'Digit3') && !this.action) {
-      const type = { Digit1: 'nod', Digit2: 'spin', Digit3: 'roll' }[code]
-      this.action = { type, t: 0, dur: type === 'nod' ? 0.7 : 1.0 }
+    const digit = DIGIT_CODE[code] ?? ({ 1: 1, 2: 2, 3: 3 })[key]
+    if (down && digit) {
+      this.doAction(DIGIT_ACT[digit])
       return true
     }
-    return ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)
+    return MOVE_CODES.includes(code)
   }
 
   tick(dt) {
@@ -115,13 +133,26 @@ export class MotionMode {
       if (kk >= 1) this.action = null
     }
 
+    // 對角小跑步態：FL+RR 一組、FR+RL 一組；空中則前腿前伸後腿後蹬
+    const legs = this.builder.motionLegs
+    if (legs) {
+      for (let i = 0; i < legs.length; i++) {
+        const p = legs[i]
+        const pair = (i === 0 || i === 3) ? 0 : Math.PI
+        let targetRot
+        if (this.airborne) targetRot = p.userData.front ? -0.55 : 0.6
+        else targetRot = Math.sin(this.phase + pair) * 0.62 * speedN
+        p.rotation.x += (targetRot - p.rotation.x) * Math.min(1, dt * 16)
+      }
+    }
+
     const g = this.builder.group
-    const bob = Math.abs(Math.sin(this.phase)) * 0.055 * speedN
+    const bob = Math.abs(Math.sin(this.phase)) * 0.05 * speedN
     g.position.set(this.pos.x, this.builder.groundY + this.jumpY + bob, this.pos.z)
     g.rotation.set(
-      actPitch - speedN * 0.1 + (this.airborne ? -0.18 : 0),
+      actPitch - speedN * 0.08 + (this.airborne ? -0.18 : 0),
       this.yaw + actYaw,
-      actRoll + Math.sin(this.phase) * 0.09 * speedN,
+      actRoll + Math.sin(this.phase) * 0.05 * speedN,
     )
     const sq = 1 - this.squash * 0.14
     g.scale.set(1 + this.squash * 0.08, sq, 1 + this.squash * 0.08)

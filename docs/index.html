@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Capy Generator 水豚生成器</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍊</text></svg>" />
-  <script type="module" crossorigin src="./assets/index-9DWhkEjo.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D5l8cOOC.css">
+  <script type="module" crossorigin src="./assets/index-C0GcP2Fh.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DYY5o2wU.css">
 </head>
 <body>
   <div id="app">
@@ -105,9 +105,13 @@
       <span id="metaSeed" title="seed">—</span>
     </footer>
 
-    <!-- Motion 模式提示 -->
+    <!-- Motion 模式提示（動作可直接點按，避免輸入法吃掉數字鍵） -->
     <div id="motionHint" class="hidden">
-      <span data-i18n="motionHint">WASD／方向鍵移動 · Space 跳躍 · 1 坐下 · 2 麵包 · 3 打滾 · Esc 離開</span>
+      <span data-i18n="motionMove">WASD／方向鍵移動 · Esc 離開</span>
+      <button data-act="jump" data-i18n="actJump">Space 跳躍</button>
+      <button data-act="nod" data-i18n="actNod">1 點頭</button>
+      <button data-act="spin" data-i18n="actSpin">2 轉圈</button>
+      <button data-act="roll" data-i18n="actRoll">3 翻滾</button>
     </div>
 
     <!-- 收藏卡彈窗 -->
