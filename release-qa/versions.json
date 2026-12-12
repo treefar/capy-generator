@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "project": "G204",
+  "root": "E:\\01_遊戲\\07_網頁遊戲\\3D_CapyGenerator_水豚生成器",
+  "revision": "e0b5e520f6600a3957d6df97e33534f703bcd619",
+  "packageVersion": "0.1.0",
+  "dependencyImports": [
+    "cannon-es",
+    "three",
+    "three/addons/controls/OrbitControls.js",
+    "three/addons/exporters/GLTFExporter.js"
+  ],
+  "lockedPackages": {
+    "three": "0.185.1",
+    "cannon-es": "0.20.0",
+    "vite": "8.1.5"
+  },
+  "entries": [
+    {
+      "id": "source",
+      "entry": "index.html",
+      "fingerprint": "913350aa791fa742dabc24ec31de47666e0f985ab44d8284aecb50a794b9dd6c",
+      "files": {
+        "index.html": "e23268bd885dd65b2059e98d99bef4a9b8a56464c20f4be38d6b5d2cb16252fe",
+        "package-lock.json": "2d4b53a58072b208ce843930c9d82b337ebc96c7e5cd4c695274ddfcecc3ddc3",
+        "package.json": "51fd7ea0f55fe088bb162c8421239077e2dc58c874374f9920fe093ae280ecc3",
+        "src/bgm.js": "128226d9da9c35f58e13221fe57284ffb3f9aa8cca6fa765291cb91d824e16d0",
+        "src/capyBuilder.js": "79a8306dbb1acd3c795018b2445fb837bfa9beb0c7a998788b2036411bf4962b",
+        "src/capyParams.js": "184e9dbe24ea2f19d0cbdf9021b9d2b50faf74ecf6f69b20302fc21c1aeae807",
+        "src/coats.js": "9daeac01d0fb1805beea5d291e8e00bb3de932f305486c5c7e943f838a8622fc",
+        "src/exportGlb.js": "c78298390b3e095551658791b923179b7c5ccf3417e1a2ce5ea98450dfe68283",
+        "src/i18n.js": "65e7a0f41f02d60111110bd1810e66a0d22bf896306766b553159e13d7317bb3",
+        "src/main.js": "056152a0cf2ef3780c3111e53786e668a76d45c8f622160c5bd1e2f5acf9f0aa",
+        "src/motion.js": "1c2761b6069871eb72b96f65d13d1fa1c17c66bde126a17a9f80cf772a544be4",
+        "src/rng.js": "b0a7f711daf4984c853e201c2d0b164689aacd8f0bb2ec82f5dbf1afbf2470a5",
+        "src/rug.js": "74600297f7dcb1b2618ce98eb88a8601a21be40ce22686d94039bece48067d0b",
+        "src/sdf.js": "e7777dd18e15e2b3311505461fec65d67c5fd34d3ebbc6718ee8a034c35fac7b",
+        "src/shareCard.js": "170a53f072982087a0352a2b68d892e7da04505b71643e4588d72c684bf9e9d5",
+        "src/toon.js": "95ef31cf81f580bc09d74f610c7b0322610844347e76a171663b5d832f2c4f4d",
+        "src/toys.js": "e3f4bd122c2c12f9fb366ccfc824c10c522ea3d28d29addeae2d6822d420c316",
+        "src/weather.js": "23dd844f832ab33f0f36c926d3ef8e4cf52a2a4c3cac5a4394f842582f638886",
+        "vite.config.js": "c984e439e3aaba6e9caea44744ada6ec557d03899366a3ccad01be8a2771305b"
+      }
+    },
+    {
+      "id": "docs",
+      "entry": "docs/index.html",
+      "fingerprint": "2472a4ea523b9c9190929e70e0a6577f295a8fe5d456556b991ad7594122f4f5",
+      "files": {
+        "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "docs/assets/index-C0GcP2Fh.js": "1682294fb9bcb03df7f1205357827f53f880a440d2ff57759b560322ad8b55ad",
+        "docs/assets/index-DYY5o2wU.css": "6f13361c9f44189dd4f820682136e4623efd88a025c56a9226f8276c0c7d04eb",
+        "docs/index.html": "75f876903a47c88dba7e7e416052d2b46681b58a8db0d520228ddce68e0c0abb"
+      }
+    },
+    {
+      "id": "dist",
+      "entry": "dist/index.html",
+      "fingerprint": "00e30904d654cb8143b41252182f0557d7a986bf39379e3501bad4f78fd6fadc",
+      "files": {
+        "dist/assets/index-BxxqyyGr.js": "c8effae88df5cab9d539e54a122357eff33aa5f256f0b344b5052b10ce23ae87",
+        "dist/assets/index-D5l8cOOC.css": "567d5d9f897c030365cd0154899d0e3ce7e5752c6214362c7ab914ee2037f227",
+        "dist/index.html": "6d99ecc96a5e64163f876b4696790e53d029c9f94f91c7fcf69004555d464130"
+      }
+    }
+  ]
+}
