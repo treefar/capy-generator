@@ -120,7 +120,13 @@ function scheduleRebuild() {
 
 const motion = new MotionMode({
   builder, controls, camera, toybox,
-  onNeedPose: (p) => { params.pose = p; rebuildNow('high'); syncGrids() },
+  onNeedPose: (pose) => {
+    params.pose = pose
+    rebuildNow('high')
+    syncGrids()
+    $('btnMotion').classList.toggle('on', motion.on)
+    $('motionHint').classList.toggle('hidden', !motion.on)
+  },
 })
 
 // ---------- UI：格狀按鈕與滑桿 ----------
@@ -160,11 +166,7 @@ function sliderRow(container, def, getVal, onInput, onChange) {
 }
 
 function renderPanels() {
-  gridButtons($('poseGrid'), POSES, it => it.id === params.pose, it => {
-    params.pose = it.id
-    if (motion.on) toggleMotion(false)
-    rebuildNow('high')
-  })
+  gridButtons($('poseGrid'), POSES, it => it.id === params.pose, it => motion.selectPose(it.id))
   gridButtons($('coatGrid'), COATS, it => it.id === params.coat.presetId, it => {
     Object.assign(params.coat, {
       presetId: it.id, base: it.base, belly: it.belly, pattern: it.pattern,
@@ -332,18 +334,9 @@ document.querySelectorAll('#weatherGroup .chip').forEach(chip => {
 
 // Motion 模式
 function toggleMotion(onOff) {
-  const btn = $('btnMotion')
-  if (onOff && !motion.on) {
-    motion.enter(params.pose)
-    btn.classList.add('on')
-    $('motionHint').classList.remove('hidden')
-  } else if (!onOff && motion.on) {
-    motion.exit()
-    btn.classList.remove('on')
-    $('motionHint').classList.add('hidden')
-    syncGrids()
-  }
-  btn.blur() // 避免焦點留在按鈕上，Space 誤觸切換
+  if (onOff) motion.enter(params.pose)
+  else motion.exit()
+  $('btnMotion').blur() // 避免焦點留在按鈕上，Space 誤觸切換
 }
 $('btnMotion').addEventListener('click', () => toggleMotion(!motion.on))
 document.querySelectorAll('#motionHint button').forEach(b => {
@@ -606,7 +599,7 @@ if (import.meta.env.DEV) {
     syncInputs()
     updateMeta()
   }
-  window.__setPose = (p) => { params.pose = p; rebuildNow('high'); syncGrids() }
+  window.__setPose = (p) => motion.selectPose(p)
   window.__setCoat = (id) => {
     const it = COATS.find(c => c.id === id)
     if (!it) return

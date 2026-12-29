@@ -36,8 +36,8 @@ export class MotionMode {
   enter(currentPose) {
     if (this.on) return
     this.prevPose = currentPose
-    this.onNeedPose('motion') // 換成獨立腿的 rig 版本
     this.on = true
+    this.onNeedPose('motion') // 換成獨立腿的 rig 版本
     this.keys = {}
     this.vel.set(0, 0, 0)
     this.pos.set(0, 0, 0)
@@ -48,7 +48,13 @@ export class MotionMode {
     this.action = null
   }
 
-  exit() {
+  selectPose(pose) {
+    if (this.on) this.exit(pose)
+    else this.onNeedPose(pose)
+  }
+
+  // 只有單純退出才恢復原姿勢，選新姿勢時直接重建一次。
+  exit(nextPose = this.prevPose) {
     if (!this.on) return
     this.on = false
     const g = this.builder.group
@@ -57,7 +63,7 @@ export class MotionMode {
     g.scale.set(1, 1, 1)
     this.controls.target.set(0, 0.9, 0)
     this.toybox.moveCapy(new THREE.Vector3(0, 0, 0), 0)
-    this.onNeedPose(this.prevPose)
+    this.onNeedPose(nextPose)
   }
 
   jump() {
