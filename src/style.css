@@ -160,6 +160,6 @@ button#btnBgm.on { background: var(--spring); color: #fff; }
   #motionHint { grid-area: motion; margin: 0 8px 8px; }
   #panels { grid-area: panels; width: auto; min-height: 0; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 8px; gap: 8px; background: rgba(247, 239, 227, 0.7); }
   .panel { width: 240px; flex-shrink: 0; overflow-y: auto; }
-  .panel .panel-body { display: block; }
+  .panel:not(.open) { align-self: flex-start; }
   #cardModal { position: fixed; }
 }
