@@ -19,12 +19,12 @@ import { toonMat } from './toon.js'
 const canvas = document.getElementById('scene')
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-renderer.setSize(Math.max(1, innerWidth), Math.max(1, innerHeight))
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 
 const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100)
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100)
+applySize()
 camera.position.set(4.4, 3.1, 6.2)
 const controls = new OrbitControls(camera, canvas)
 controls.target.set(0, 0.9, 0)
@@ -565,13 +565,14 @@ loop()
 // 尺寸調整：resize 事件外加 ResizeObserver 與 visibilitychange 保險，
 // 避免頁面在隱藏/0×0 狀態載入後畫面凍結
 function applySize() {
-  const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight)
+  const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight)
   camera.aspect = w / h
   camera.updateProjectionMatrix()
-  renderer.setSize(w, h)
+  // 保留 CSS 指定的畫布大小，讓手機工具列換行後仍能重新分配空間。
+  renderer.setSize(w, h, false)
 }
 addEventListener('resize', applySize)
-new ResizeObserver(applySize).observe(document.body)
+new ResizeObserver(applySize).observe(canvas)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     applySize()

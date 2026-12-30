@@ -133,15 +133,33 @@ button#btnBgm.on { background: var(--spring); color: #fff; }
 
 /* 行動版 */
 @media (max-width: 760px) {
+  /* 工具換行、進出動作模式時，由各列的實際高度決定畫布空間。 */
+  #app {
+    display: grid;
+    grid-template-areas: "brand" "meta" "tools" "scene" "actions" "motion" "panels";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(160px, 1fr) auto auto min(200px, 25vh);
+    overflow-y: auto;
+  }
+  .brand, #meta, .topbar, #scene, .actions, #motionHint, #panels { position: static; min-width: 0; }
+  .brand { grid-area: brand; margin: 10px 12px 0; }
   .brand h1 { font-size: 19px; }
   .brand .sub { font-size: 11px; }
-  .topbar { max-width: 92vw; left: 50%; right: auto; transform: translateX(-50%); top: auto; bottom: 208px; }
-  #panels { top: auto; right: 0; left: 0; bottom: 0; width: 100%; height: 200px; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 8px; gap: 8px; background: rgba(247, 239, 227, 0.7); }
-  .panel { width: 240px; flex-shrink: 0; overflow-y: auto; }
-  .panel .panel-body { display: block; }
-  .actions { left: 12px; bottom: 214px; width: 174px; gap: 7px; }
+  #meta, #motionHint {
+    transform: none; justify-self: center; justify-content: center; flex-wrap: wrap; white-space: normal;
+  }
+  #meta { grid-area: meta; margin: 6px 12px 0; font-size: 10px; gap: 7px; padding: 5px 12px; }
+  .topbar { grid-area: tools; max-width: none; justify-content: center; margin: 8px; }
+  #weatherGroup { max-width: 100%; flex-wrap: wrap; justify-content: center; }
+  #weatherGroup .chip { padding-inline: 6px; }
+  #scene { grid-area: scene; min-height: 0; }
+  .actions { grid-area: actions; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: auto; margin: 8px 12px; gap: 7px; }
+  .actions .row { grid-row: 2; grid-column: 1 / -1; gap: 7px; }
   .actions button { font-size: 12px; padding: 9px 10px; }
   .actions button.big { font-size: 13px; padding: 11px 10px; }
-  #meta { bottom: auto; top: 12px; left: auto; right: 12px; transform: none; font-size: 10px; gap: 7px; padding: 5px 12px; }
-  .brand { top: 10px; left: 12px; }
+  #motionHint { grid-area: motion; margin: 0 8px 8px; }
+  #panels { grid-area: panels; width: auto; min-height: 0; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 8px; gap: 8px; background: rgba(247, 239, 227, 0.7); }
+  .panel { width: 240px; flex-shrink: 0; overflow-y: auto; }
+  .panel .panel-body { display: block; }
+  #cardModal { position: fixed; }
 }
