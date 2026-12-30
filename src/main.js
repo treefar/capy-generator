@@ -104,13 +104,18 @@ function rebuildRug() {
 function afterRebuild() {
   toybox.setCapyCollider(builder.getCollider())
 }
+let rebuildTimer = null
 function rebuildNow(quality = 'high') {
+  // 取消拖曳中排定的預覽，避免蓋掉放開滑桿後的高品質模型。
+  if (rebuildTimer !== null) {
+    clearTimeout(rebuildTimer)
+    rebuildTimer = null
+  }
   builder.build(params, quality)
   afterRebuild()
 }
-let rebuildTimer = null
 function scheduleRebuild() {
-  if (rebuildTimer) return
+  if (rebuildTimer !== null) return
   rebuildTimer = setTimeout(() => {
     rebuildTimer = null
     builder.build(params, 'low')
