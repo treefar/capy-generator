@@ -356,6 +356,9 @@ addEventListener('keydown', e => {
   if (motion.setKey(e.code, true, e.key)) e.preventDefault()
 })
 addEventListener('keyup', e => { motion.setKey(e.code, false) })
+// 切走視窗或分頁時 keyup 會收不到，先清掉按住的鍵，免得水豚自己一直走
+addEventListener('blur', () => motion.releaseKeys())
+// 分頁隱藏的清鍵寫在檔案後段的 visibilitychange 處理裡（和重算畫布尺寸同一個監聽）
 
 // 語言
 document.querySelectorAll('#langGroup .chip').forEach(chip => {
@@ -574,7 +577,9 @@ function applySize() {
 addEventListener('resize', applySize)
 new ResizeObserver(applySize).observe(canvas)
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
+  if (document.hidden) {
+    motion.releaseKeys()
+  } else {
     applySize()
     renderer.render(scene, camera)
   }

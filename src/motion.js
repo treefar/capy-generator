@@ -77,6 +77,11 @@ export class MotionMode {
     this.action = { type, t: 0, dur: type === 'nod' ? 0.7 : 1.0 }
   }
 
+  // 視窗失焦或分頁隱藏時呼叫：放開的 keyup 收不到，要自己清掉按住的鍵
+  releaseKeys() {
+    this.keys = {}
+  }
+
   // key 參數為 e.key（輸入法/數字鍵盤下 e.code 可能被吃掉時的備援）
   setKey(code, down, key) {
     if (!this.on) return false
