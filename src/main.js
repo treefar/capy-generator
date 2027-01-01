@@ -365,7 +365,7 @@ document.querySelectorAll('#motionHint button[data-act]').forEach(b => {
 })
 addEventListener('keydown', e => {
   if (e.code === 'Escape' && motion.on) { toggleMotion(false); return }
-  if (motion.setKey(e.code, true, e.key)) e.preventDefault()
+  if (motion.setKey(e.code, true, e.key, e.repeat)) e.preventDefault()
 })
 addEventListener('keyup', e => { motion.setKey(e.code, false) })
 // 切走視窗或分頁可能收不到放開事件，一併清掉鍵盤和觸控輸入

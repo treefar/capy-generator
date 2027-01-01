@@ -90,11 +90,11 @@ export class MotionMode {
   }
 
   // key 參數為 e.key（輸入法/數字鍵盤下 e.code 可能被吃掉時的備援）
-  setKey(code, down, key) {
+  setKey(code, down, key, repeat = false) {
     if (!this.on) return false
     this.keys[code] = down
     if (down && (code === 'Space' || key === ' ')) {
-      this.jump()
+      if (!repeat) this.jump() // 按住空白鍵只跳一次
       return true
     }
     const digit = DIGIT_CODE[code] ?? ({ 1: 1, 2: 2, 3: 3 })[key]
