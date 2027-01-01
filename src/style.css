@@ -148,6 +148,13 @@ button#btnBgm.on { background: var(--spring); color: #fff; }
   }
   #motionHint { bottom: 4px; }
   html:lang(zh) #motionHint .touch-hint:lang(zh), html:lang(en) #motionHint .touch-hint:lang(en) { display: none; }
+  /* 工具列換行時，面板跟著往下排，不蓋住天氣按鈕；底部 52px 留給收藏資訊。 */
+  #app {
+    display: grid; grid-template-columns: minmax(0, 1fr) 268px; grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 0; row-gap: 10px; padding: 18px 22px 0;
+  }
+  .topbar { position: relative; inset: auto; grid-column: 1 / -1; grid-row: 1; justify-self: end; }
+  #panels { position: relative; inset: auto; grid-column: 2; grid-row: 2; width: 268px; min-height: 0; margin-bottom: 52px; overflow-y: auto; }
 }
 
 /* 收藏卡彈窗 */
