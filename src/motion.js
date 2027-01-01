@@ -21,6 +21,7 @@ export class MotionMode {
     this.onNeedPose = onNeedPose // (poseId) => void，由 main 執行重建
     this.on = false
     this.keys = {}
+    this.movePointers = new Map()
     this.vel = new THREE.Vector3()
     this.pos = new THREE.Vector3()
     this.yaw = 0
@@ -38,7 +39,7 @@ export class MotionMode {
     this.prevPose = currentPose
     this.on = true
     this.onNeedPose('motion') // 換成獨立腿的 rig 版本
-    this.keys = {}
+    this.releaseKeys()
     this.vel.set(0, 0, 0)
     this.pos.set(0, 0, 0)
     this.yaw = 0
@@ -57,6 +58,7 @@ export class MotionMode {
   exit(nextPose = this.prevPose) {
     if (!this.on) return
     this.on = false
+    this.releaseKeys()
     const g = this.builder.group
     g.position.set(0, 0, 0)
     g.rotation.set(0, 0, 0)
@@ -77,9 +79,14 @@ export class MotionMode {
     this.action = { type, t: 0, dur: type === 'nod' ? 0.7 : 1.0 }
   }
 
-  // 視窗失焦或分頁隱藏時呼叫：放開的 keyup 收不到，要自己清掉按住的鍵
+  setMovePointer(pointerId, code) {
+    if (code === null) this.movePointers.delete(pointerId)
+    else if (this.on && MOVE_CODES.includes(code)) this.movePointers.set(pointerId, code)
+  }
+
   releaseKeys() {
     this.keys = {}
+    this.movePointers.clear()
   }
 
   // key 參數為 e.key（輸入法/數字鍵盤下 e.code 可能被吃掉時的備援）
@@ -100,7 +107,9 @@ export class MotionMode {
 
   tick(dt) {
     if (!this.on) return
-    const k = this.keys
+    // 只在讀取時合併，放開任一指不會蓋掉同方向的另一指或實體鍵。
+    const k = this.movePointers.size ? { ...this.keys } : this.keys
+    for (const code of this.movePointers.values()) k[code] = true
     const fwdIn = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0)
     const rightIn = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0)
 

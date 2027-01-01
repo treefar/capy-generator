@@ -344,7 +344,19 @@ function toggleMotion(onOff) {
   $('btnMotion').blur() // 避免焦點留在按鈕上，Space 誤觸切換
 }
 $('btnMotion').addEventListener('click', () => toggleMotion(!motion.on))
-document.querySelectorAll('#motionHint button').forEach(b => {
+document.querySelectorAll('#motionHint button[data-move]').forEach(b => {
+  b.addEventListener('pointerdown', e => {
+    if (!motion.on || e.button !== 0) return
+    e.preventDefault()
+    b.setPointerCapture(e.pointerId) // 手指滑出按鈕後仍收得到放開事件
+    motion.setMovePointer(e.pointerId, b.dataset.move)
+  })
+  const release = e => motion.setMovePointer(e.pointerId, null)
+  b.addEventListener('pointerup', release)
+  b.addEventListener('pointercancel', release)
+  b.addEventListener('lostpointercapture', release)
+})
+document.querySelectorAll('#motionHint button[data-act]').forEach(b => {
   b.addEventListener('click', () => {
     if (b.dataset.act === 'jump') motion.jump()
     else motion.doAction(b.dataset.act)
@@ -356,7 +368,7 @@ addEventListener('keydown', e => {
   if (motion.setKey(e.code, true, e.key)) e.preventDefault()
 })
 addEventListener('keyup', e => { motion.setKey(e.code, false) })
-// 切走視窗或分頁時 keyup 會收不到，先清掉按住的鍵，免得水豚自己一直走
+// 切走視窗或分頁可能收不到放開事件，一併清掉鍵盤和觸控輸入
 addEventListener('blur', () => motion.releaseKeys())
 // 分頁隱藏的清鍵寫在檔案後段的 visibilitychange 處理裡（和重算畫布尺寸同一個監聽）
 
